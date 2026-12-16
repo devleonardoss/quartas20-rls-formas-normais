@@ -1,0 +1,10 @@
+node_modules
+.nuxt
+.output
+.data
+dist
+.env
+
+# material interno do instrutor
+spec.md
+acction_mode.md

@@ -1,0 +1,21 @@
+---
+description: Regras obrigatórias de modelagem, performance e segurança para Supabase/PostgreSQL
+globs: ["**/*.sql", "**/supabase/**", "**/*schema*", "**/*migration*"]
+alwaysApply: true
+---
+
+Ao criar ou alterar tabelas no Supabase, siga obrigatoriamente estas regras:
+
+1. Normalização (1FN, 2FN e 3FN):
+   - 1FN: Nunca guarde listas ou múltiplos valores numa mesma coluna de texto/JSON quando precisar somar ou filtrar itens; crie uma tabela filha.
+   - 2FN e 3FN: Nunca repita dados de entidades diferentes (cliente, loja, produto) em tabelas transacionais (pedidos). Separe em tabelas relacionadas com FOREIGN KEY.
+
+2. Índices:
+   - Crie índices B-Tree em todas as chaves estrangeiras e nas colunas mais usadas em WHERE e ORDER BY.
+   - Para buscas parciais com ILIKE '%termo%', habilite pg_trgm e crie índice GIN (gin_trgm_ops).
+
+3. Segurança (RLS e Proteção de Colunas):
+   - Ative ROW LEVEL SECURITY em 100% das tabelas criadas.
+   - Nunca confie apenas em condicionais (v-if) ou filtros (.eq) no frontend.
+   - Envolva chamadas de autenticação em subselect nas policies: (SELECT auth.uid()) = user_id.
+   - Em tabelas de perfil com colunas sensíveis (role, plano, is_admin), restrinja o UPDATE apenas às colunas editáveis via REVOKE/GRANT ou mova roles para uma tabela separada sem policy de UPDATE.
